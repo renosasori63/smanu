@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Login Ujian - SMAS Nasyrul Ulum Gegesik</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .bg-pattern {
+      background-color: #064e3b;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-800 flex flex-col">
+
+  <!-- HEADER / KOP SEKOLAH -->
+  <header class="bg-pattern text-white shadow-lg border-b-4 border-amber-400">
+    <div class="max-w-5xl mx-auto px-4 py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-4 text-center sm:text-left">
+        <div class="w-14 h-14 rounded-2xl bg-amber-400 text-emerald-950 font-extrabold text-xl flex items-center justify-center shadow-md shrink-0">
+          NU
+        </div>
+        <div>
+          <p class="text-xs uppercase tracking-widest text-amber-300 font-semibold">Sistem Akses Ujian Berbasis Daring</p>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">SMAS NASYRUL ULUM GEGESIK</h1>
+          <p class="text-xs text-emerald-100 mt-0.5">Kec. Gegesik, Kab. Cirebon, Jawa Barat</p>
+        </div>
+      </div>
+
+      <div class="bg-emerald-950/60 border border-emerald-700/70 rounded-xl px-4 py-2 text-center sm:text-right">
+        <div id="clock" class="text-lg font-bold text-amber-300 tabular-nums">--:--:-- WIB</div>
+        <div id="date" class="text-xs text-emerald-100">Memuat tanggal...</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-8 flex items-center justify-center">
+
+    <!-- VIEW 1: HALAMAN LOGIN SISWA -->
+    <section id="loginSection" class="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+      <div class="bg-emerald-800 px-6 py-4 text-white flex items-center justify-between">
+        <div>
+          <h2 class="font-bold text-lg">Login Peserta Ujian</h2>
+          <p class="text-xs text-emerald-100">Masukkan data diri & token dari pengawas</p>
+        </div>
+        <span class="inline-flex items-center gap-1.5 text-xs font-semibold bg-emerald-950/70 text-emerald-300 px-3 py-1 rounded-full border border-emerald-600">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Aktif
+        </span>
+      </div>
+
+      <form id="loginForm" class="p-6 space-y-4">
+        <div>
+          <label for="nisn" class="block text-sm font-semibold text-slate-700 mb-1">Nomor Peserta / NISN</label>
+          <input type="text" id="nisn" required placeholder="Contoh: 0081234567"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 text-sm" />
+        </div>
+
+        <div>
+          <label for="nama" class="block text-sm font-semibold text-slate-700 mb-1">Nama Lengkap Siswa</label>
+          <input type="text" id="nama" required placeholder="Masukkan nama lengkap sesuai absen"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 text-sm" />
+        </div>
+
+        <div>
+          <label for="kelas" class="block text-sm font-semibold text-slate-700 mb-1">Kelas</label>
+          <select id="kelas" required
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 text-sm bg-white">
+            <option value="">-- Pilih Kelas --</option>
+            <option value="X">Kelas X</option>
+            <option value="XI">Kelas XI</option>
+            <option value="XII">Kelas XII</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="token" class="block text-sm font-semibold text-slate-700 mb-1">Token Ujian</label>
+          <input type="text" id="token" required placeholder="Masukkan token ujian"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 text-sm uppercase tracking-wider font-semibold" />
+        </div>
+
+        <div id="errorMsg" class="hidden bg-red-50 border border-red-200 text-red-700 text-xs font-medium px-3.5 py-2.5 rounded-xl">
+          Token ujian tidak valid. Silakan periksa kembali atau tanyakan kepada pengawas ruang.
+        </div>
+
+        <button type="submit"
+          class="w-full bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] text-white font-bold py-3 rounded-xl shadow-md transition cursor-pointer">
+          Masuk ke Ruang Ujian
+        </button>
+      </form>
+    </section>
+
+    <!-- VIEW 2: RUANG UJIAN / DAFTAR GOOGLE FORM & DRIVE -->
+    <section id="examSection" class="hidden w-full space-y-6">
+      <!-- Kartu Identitas Peserta -->
+      <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
+            Peserta Terverifikasi
+          </span>
+          <h2 id="displayNama" class="text-xl font-extrabold text-slate-900 mt-2">-</h2>
+          <p class="text-sm text-slate-600">
+            NISN/No. Peserta: <span id="displayNisn" class="font-semibold text-slate-800">-</span> &bull;
+            Kelas: <span id="displayKelas" class="font-semibold text-slate-800">-</span>
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="copyIdentity()" id="copyBtn"
+            class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold border border-amber-300 transition cursor-pointer">
+            Salin Data Identitas
+          </button>
+          <button onclick="logout()"
+            class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-700 hover:text-red-700 text-xs font-bold border border-slate-300 transition cursor-pointer">
+            Keluar
+          </button>
+        </div>
+      </div>
+
+      <!-- Tata Tertib Singkat -->
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs sm:text-sm text-amber-950">
+        <p class="font-bold mb-1">Petunjuk Pengerjaan:</p>
+        <ul class="list-disc list-inside space-y-1 text-amber-900">
+          <li>Pilih mata pelajaran yang sesuai dengan jadwal hari ini, lalu klik tombol <strong>Mulai Ujian (Google Form)</strong>.</li>
+          <li>Jika ujian memerlukan berkas lampiran, soal bacaan, atau pengumpulan file, silakan buka menu <strong>Google Drive Ujian</strong> di bawah.</li>
+          <li>Pastikan mengisi Nama Lengkap dan Kelas sesuai identitas di atas sebelum menekan tombol <strong>Kirim / Submit</strong>.</li>
+        </ul>
+      </div>
+
+      <!-- Menu Akses Google Drive (Tampil jika link diisi) -->
+      <div id="driveCardSection" class="bg-gradient-to-r from-sky-900 to-blue-800 text-white rounded-2xl p-5 shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="flex items-start gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center shrink-0 mt-0.5">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-amber-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+            </svg>
+          </div>
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-sky-200">Folder Berkas & Lampiran</span>
+            <h3 id="driveTitleDisplay" class="text-base sm:text-lg font-extrabold">Google Drive Materi / Naskah Ujian</h3>
+            <p id="driveDescDisplay" class="text-xs text-sky-100 mt-0.5">Akses folder soal lampiran, kisi-kisi, atau unggah berkas ujian di sini.</p>
+          </div>
+        </div>
+        <a id="driveBtnLink" href="#" target="_blank" rel="noopener noreferrer"
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm px-5 py-3 rounded-xl shadow transition shrink-0">
+          <span>Buka Google Drive</span>
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+          </svg>
+        </a>
+      </div>
+
+      <!-- Daftar Mata Pelajaran -->
+      <div>
+        <h3 class="text-base font-extrabold text-slate-800 mb-3">Daftar Link Google Form Ujian</h3>
+        <div id="subjectGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Diisi otomatis via JavaScript -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER & PANEL PENGATURAN CEPAT -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <p>&copy; 2026 Panitia Ujian SMAS Nasyrul Ulum Gegesik. All rights reserved.</p>
+      <button onclick="openAdminModal()" class="text-slate-400 hover:text-emerald-700 font-medium underline cursor-pointer">
+        Pengaturan Link, Drive & Token (Admin)
+      </button>
+    </div>
+  </footer>
+
+  <!-- MODAL ADMIN SEDERHANA -->
+  <div id="adminModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="font-extrabold text-slate-800">Pengaturan Portal Ujian</h3>
+        <button onclick="closeAdminModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg cursor-pointer">&times;</button>
+      </div>
+
+      <div id="adminAuthBox" class="space-y-3">
+        <p class="text-xs text-slate-600">Masukkan sandi admin untuk mengubah token, link Google Drive, atau link Google Form sementara di perangkat ini.</p>
+        <input type="password" id="adminPassInput" placeholder="Sandi Admin (default: admin123)"
+          class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        <button onclick="verifyAdmin()" class="w-full bg-emerald-700 text-white font-bold py-2 rounded-xl text-sm cursor-pointer">
+          Buka Pengaturan
+        </button>
+      </div>
+
+      <div id="adminEditorBox" class="hidden space-y-4">
+        <div class="bg-blue-50 border border-blue-200 text-blue-800 text-xs p-3 rounded-xl">
+          <strong>Info:</strong> Untuk menyimpan perubahan secara permanen bagi semua siswa di GitHub Pages, ubah juga bagian <code>DEFAULT_CONFIG</code> di dalam file <code>index.html</code> pada repository GitHub.
+        </div>
+
+        <!-- Token Ujian -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Token Ujian Aktif</label>
+          <input type="text" id="editToken" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm uppercase font-bold" />
+        </div>
+
+        <!-- Pengaturan Link Google Drive -->
+        <div class="p-3.5 rounded-xl border border-sky-200 bg-sky-50/70 space-y-2">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-extrabold text-sky-900">Menu Google Drive</p>
+            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-900 cursor-pointer">
+              <input type="checkbox" id="editDriveActive" class="rounded text-sky-600" />
+              <span>Tampilkan Menu</span>
+            </label>
+          </div>
+          <input type="text" id="editDriveTitle" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" placeholder="Judul Menu Drive (misal: Folder Soal & Lampiran)" />
+          <input type="text" id="editDriveDesc" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" placeholder="Keterangan singkat" />
+          <input type="url" id="editDriveLink" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" placeholder="https://drive.google.com/drive/folders/..." />
+        </div>
+
+        <!-- Daftar Link Google Form -->
+        <div id="editSubjectsContainer" class="space-y-3"></div>
+
+        <div class="flex gap-2 pt-2">
+          <button onclick="saveAdminConfig()" class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-xl text-sm cursor-pointer">
+            Simpan Perubahan
+          </button>
+          <button onclick="resetDefaultConfig()" class="px-4 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2.5 rounded-xl text-xs cursor-pointer">
+            Reset Default
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // PENGATURAN UTAMA (EDIT BAGIAN INI DI GITHUB UNTUK MENGUBAH TOKEN & LINK)
+    // =========================================================================
+    const DEFAULT_CONFIG = {
+      adminPassword: "admin123",
+      tokenUjian: "NU2026",
+      googleDrive: {
+        aktif: true,
+        judul: "Google Drive Berkas & Lampiran Ujian",
+        deskripsi: "Klik tombol di samping untuk membuka folder soal lampiran, kisi-kisi, atau pengumpulan berkas.",
+        link: "https://drive.google.com/drive/folders/GANTI-DENGAN-ID-FOLDER-DRIVE"
+      },
+      daftarMapel: [
+        {
+          nama: "Pendidikan Agama Islam & Budi Pekerti",
+          jadwal: "Senin • 07.30 - 09.00 WIB",
+          kelas: "Kelas X, XI, XII",
+          linkGform: "https://forms.gle/CONTOH-LINK-GFORM-1"
+        },
+        {
+          nama: "Bahasa Indonesia",
+          jadwal: "Senin • 09.30 - 11.00 WIB",
+          kelas: "Kelas X, XI, XII",
+          linkGform: "https://forms.gle/CONTOH-LINK-GFORM-2"
+        },
+        {
+          nama: "Matematika Umum",
+          jadwal: "Selasa • 07.30 - 09.30 WIB",
+          kelas: "Kelas X, XI, XII",
+          linkGform: "https://forms.gle/CONTOH-LINK-GFORM-3"
+        },
+        {
+          nama: "Bahasa Inggris",
+          jadwal: "Selasa • 10.00 - 11.30 WIB",
+          kelas: "Kelas X, XI, XII",
+          linkGform: "https://forms.gle/CONTOH-LINK-GFORM-4"
+        }
+      ]
+    };
+
+    // Muat konfigurasi
+    let storedConfig = JSON.parse(localStorage.getItem("nu_exam_config"));
+    let appConfig = storedConfig ? { ...DEFAULT_CONFIG, ...storedConfig } : JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+
+    // Jam & Tanggal Real-Time
+    function updateClock() {
+      const now = new Date();
+      const jam = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      const tanggal = now.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      document.getElementById("clock").textContent = `${jam.replace(/\./g, ":")} WIB`;
+      document.getElementById("date").textContent = tanggal;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Render Menu Google Drive & Daftar Mata Pelajaran
+    function renderExamPortal() {
+      // Bagian Google Drive
+      const driveSection = document.getElementById("driveCardSection");
+      if (appConfig.googleDrive && appConfig.googleDrive.aktif && appConfig.googleDrive.link) {
+        driveSection.classList.remove("hidden");
+        document.getElementById("driveTitleDisplay").textContent = appConfig.googleDrive.judul || "Google Drive Ujian";
+        document.getElementById("driveDescDisplay").textContent = appConfig.googleDrive.deskripsi || "";
+        document.getElementById("driveBtnLink").href = appConfig.googleDrive.link;
+      } else {
+        driveSection.classList.add("hidden");
+      }
+
+      // Bagian Daftar Google Form
+      const grid = document.getElementById("subjectGrid");
+      grid.innerHTML = "";
+      appConfig.daftarMapel.forEach((mapel, index) => {
+        const card = document.createElement("div");
+        card.className = "bg-white rounded-2xl border border-slate-200 p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-4";
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-bold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-md">Sesi ${index + 1}</span>
+              <span class="text-xs text-slate-500 font-medium">${mapel.jadwal}</span>
+            </div>
+            <h4 class="text-base font-extrabold text-slate-900">${mapel.nama}</h4>
+            <p class="text-xs text-slate-500 mt-1">Target: ${mapel.kelas}</p>
+          </div>
+          <a href="${mapel.linkGform}" target="_blank" rel="noopener noreferrer"
+            class="w-full inline-flex items-center justify-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm py-2.5 px-4 rounded-xl transition">
+            <span>Mulai Ujian (Google Form)</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+          </a>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // Proses Login Siswa
+    document.getElementById("loginForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const nisn = document.getElementById("nisn").value.trim();
+      const nama = document.getElementById("nama").value.trim();
+      const kelas = document.getElementById("kelas").value;
+      const tokenInput = document.getElementById("token").value.trim().toUpperCase();
+      const errorMsg = document.getElementById("errorMsg");
+
+      if (tokenInput !== appConfig.tokenUjian.toUpperCase()) {
+        errorMsg.classList.remove("hidden");
+        return;
+      }
+
+      errorMsg.classList.add("hidden");
+      const studentData = { nisn, nama, kelas };
+      sessionStorage.setItem("nu_student", JSON.stringify(studentData));
+      showExamRoom(studentData);
+    });
+
+    function showExamRoom(student) {
+      document.getElementById("displayNama").textContent = student.nama;
+      document.getElementById("displayNisn").textContent = student.nisn;
+      document.getElementById("displayKelas").textContent = student.kelas;
+      renderExamPortal();
+      document.getElementById("loginSection").classList.add("hidden");
+      document.getElementById("examSection").classList.remove("hidden");
+    }
+
+    function logout() {
+      sessionStorage.removeItem("nu_student");
+      document.getElementById("examSection").classList.add("hidden");
+      document.getElementById("loginSection").classList.remove("hidden");
+      document.getElementById("token").value = "";
+    }
+
+    function copyIdentity() {
+      const student = JSON.parse(sessionStorage.getItem("nu_student"));
+      if (!student) return;
+      const text = `Nama: ${student.nama} | NISN: ${student.nisn} | Kelas: ${student.kelas}`;
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById("copyBtn");
+        btn.textContent = "Tersalin!";
+        setTimeout(() => (btn.textContent = "Salin Data Identitas"), 2000);
+      });
+    }
+
+    // Cek sesi login aktif saat refresh
+    const savedStudent = JSON.parse(sessionStorage.getItem("nu_student"));
+    if (savedStudent) {
+      showExamRoom(savedStudent);
+    }
+
+    // Fungsi Modal Admin
+    function openAdminModal() {
+      document.getElementById("adminModal").classList.remove("hidden");
+      document.getElementById("adminAuthBox").classList.remove("hidden");
+      document.getElementById("adminEditorBox").classList.add("hidden");
+      document.getElementById("adminPassInput").value = "";
+    }
+
+    function closeAdminModal() {
+      document.getElementById("adminModal").classList.add("hidden");
+    }
+
+    function verifyAdmin() {
+      const pass = document.getElementById("adminPassInput").value;
+      if (pass === appConfig.adminPassword) {
+        document.getElementById("adminAuthBox").classList.add("hidden");
+        document.getElementById("adminEditorBox").classList.remove("hidden");
+        loadAdminFields();
+      } else {
+        alert("Sandi admin salah!");
+      }
+    }
+
+    function loadAdminFields() {
+      document.getElementById("editToken").value = appConfig.tokenUjian;
+
+      // Muat field Google Drive
+      const driveData = appConfig.googleDrive || DEFAULT_CONFIG.googleDrive;
+      document.getElementById("editDriveActive").checked = driveData.aktif;
+      document.getElementById("editDriveTitle").value = driveData.judul;
+      document.getElementById("editDriveDesc").value = driveData.deskripsi;
+      document.getElementById("editDriveLink").value = driveData.link;
+
+      // Muat field Mapel
+      const container = document.getElementById("editSubjectsContainer");
+      container.innerHTML = "";
+      appConfig.daftarMapel.forEach((m, idx) => {
+        container.innerHTML += `
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+            <p class="text-xs font-bold text-emerald-800">Mapel ${idx + 1}</p>
+            <input type="text" id="mapelNama_${idx}" value="${m.nama}" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs" placeholder="Nama Mapel" />
+            <input type="text" id="mapelJadwal_${idx}" value="${m.jadwal}" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs" placeholder="Jadwal" />
+            <input type="url" id="mapelLink_${idx}" value="${m.linkGform}" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs" placeholder="Link Google Form" />
+          </div>
+        `;
+      });
+    }
+
+    function saveAdminConfig() {
+      appConfig.tokenUjian = document.getElementById("editToken").value.trim().toUpperCase() || "NU2026";
+
+      appConfig.googleDrive = {
+        aktif: document.getElementById("editDriveActive").checked,
+        judul: document.getElementById("editDriveTitle").value.trim(),
+        deskripsi: document.getElementById("editDriveDesc").value.trim(),
+        link: document.getElementById("editDriveLink").value.trim()
+      };
+
+      appConfig.daftarMapel.forEach((m, idx) => {
+        m.nama = document.getElementById(`mapelNama_${idx}`).value.trim();
+        m.jadwal = document.getElementById(`mapelJadwal_${idx}`).value.trim();
+        m.linkGform = document.getElementById(`mapelLink_${idx}`).value.trim();
+      });
+
+      localStorage.setItem("nu_exam_config", JSON.stringify(appConfig));
+      renderExamPortal();
+      alert("Perubahan berhasil disimpan di perangkat ini!");
+      closeAdminModal();
+    }
+
+    function resetDefaultConfig() {
+      localStorage.removeItem("nu_exam_config");
+      appConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+      loadAdminFields();
+      renderExamPortal();
+      alert("Pengaturan dikembalikan ke bawaan kode!");
+    }
+  </script>
+</body>
+</html>
